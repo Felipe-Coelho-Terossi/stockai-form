@@ -443,7 +443,33 @@ function ui(){
 }
 function next(){if(cur<total){cur++;ui();}}
 function prev(){if(cur>1){cur--;ui();}}
-function submit(){
+async function submit(){
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  const data = {};
+  document.querySelectorAll('input, textarea').forEach(el => {
+    if(el.type === 'radio' || el.type === 'checkbox'){
+      if(el.checked){
+        const label = el.closest('label').innerText.trim();
+        const key = el.closest('.field').querySelector('label').innerText.trim().slice(0,50);
+        data[key] = data[key] ? data[key] + ', ' + label : label;
+      }
+    } else if(el.value.trim()) {
+      const field = el.closest('.field');
+      if(field){
+        const key = field.querySelector('label').innerText.trim().slice(0,50);
+        data[key] = el.value.trim();
+      }
+    }
+  });
+  try {
+    await fetch('https://formspree.io/f/mlgvwjlg', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+      body: JSON.stringify(data)
+    });
+  } catch(e) { console.error(e); }
   for(let i=1;i<=total;i++){const s=document.getElementById('s'+i);if(s)s.classList.remove('active');}
   document.getElementById('ssuccess').classList.add('active');
   document.getElementById('dots').innerHTML='';
