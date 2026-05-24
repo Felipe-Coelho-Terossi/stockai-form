@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockAI — Formulário de configuração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f4f6f8;color:#1a1a1a;min-height:100vh;padding:0}
+.wrap{max-width:640px;margin:0 auto;padding:2rem 1rem 5rem}
+.header{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:2rem;margin-bottom:1.5rem;text-align:center}
+.header h1{font-size:22px;font-weight:500;color:#1e3a5f;margin-bottom:8px}
+.header p{font-size:14px;color:#6b7280;line-height:1.6;max-width:480px;margin:0 auto}
+.progress-bar{background:#e5e7eb;border-radius:4px;height:5px;margin-top:1.25rem;overflow:hidden}
+.progress-fill{height:100%;background:#2e86c1;border-radius:4px;transition:width .4s ease}
+.dots{display:flex;gap:6px;align-items:center;justify-content:center;margin:1rem 0}
+.dot{width:7px;height:7px;border-radius:50%;background:#d1d5db;transition:all .25s}
+.dot.done{background:#2e86c1}
+.dot.cur{background:#2e86c1;width:22px;border-radius:4px}
+.section{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;display:none}
+.section.active{display:block}
+.sec-header{padding:1.25rem 1.5rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:12px;background:#fafafa}
+.sec-num{width:30px;height:30px;border-radius:50%;background:#1e3a5f;color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-title{font-size:15px;font-weight:500;color:#1e3a5f}
+.sec-sub{font-size:12px;color:#9ca3af;margin-top:2px}
+.sec-body{padding:1.5rem}
+.field{margin-bottom:1.5rem}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:14px;font-weight:500;margin-bottom:6px;color:#111827}
+.hint{font-size:12px;color:#9ca3af;margin-bottom:8px;font-style:italic;line-height:1.5}
+.field input[type=text],.field input[type=tel],.field input[type=number],.field input[type=time],.field input[type=email],.field textarea,.field select{width:100%;font-size:14px;font-family:'DM Sans',sans-serif;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#111827;outline:none;transition:border-color .15s}
+.field input:focus,.field textarea:focus{border-color:#2e86c1;box-shadow:0 0 0 3px rgba(46,134,193,.1)}
+.field textarea{resize:vertical;min-height:80px;line-height:1.6}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radio-group,.check-group{display:flex;flex-direction:column;gap:10px}
+.radio-group label,.check-group label{display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:400;cursor:pointer;color:#374151;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;transition:border-color .15s,background .15s}
+.radio-group label:hover,.check-group label:hover{border-color:#2e86c1;background:#f0f7ff}
+.radio-group input,.check-group input{margin-top:2px;flex-shrink:0;accent-color:#2e86c1}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-top:1px solid #f3f4f6;background:#fafafa}
+.nav-info{font-size:12px;color:#9ca3af}
+.nav-right{display:flex;align-items:center;gap:10px}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;border-radius:10px;font-size:14px;padding:9px 20px;border:1px solid #e5e7eb;background:#fff;color:#374151;transition:all .15s;font-weight:400}
+button:hover{background:#f9fafb;border-color:#d1d5db}
+button.primary{background:#1e3a5f;color:#fff;border-color:#1e3a5f;font-weight:500}
+button.primary:hover{background:#2e86c1;border-color:#2e86c1}
+.success-wrap{text-align:center;padding:3rem 2rem}
+.success-icon{width:64px;height:64px;background:#d5f5e3;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:28px}
+.success-wrap h2{font-size:20px;font-weight:500;color:#1e3a5f;margin-bottom:8px}
+.success-wrap p{font-size:14px;color:#6b7280;line-height:1.7;max-width:420px;margin:0 auto}
+.tip{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:13px;color:#92400e;margin-bottom:1.25rem;line-height:1.6}
+@media(max-width:480px){.field-row{grid-template-columns:1fr}.wrap{padding:1rem 0.75rem 4rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1>StockAI — Formulário de configuração</h1>
+    <p>Preencha as informações abaixo para que possamos calibrar o sistema com os dados reais da sua rede. Leva cerca de 15 minutos.</p>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:12.5%"></div></div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <!-- S1 -->
+  <div class="section active" id="s1">
+    <div class="sec-header">
+      <div class="sec-num">1</div>
+      <div><div class="sec-title">Estrutura da rede</div><div class="sec-sub">Como as lojas funcionam operacionalmente</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Quantas lojas existem ao total?</label>
+        <input type="number" min="1" placeholder="Ex: 20">
+      </div>
+      <div class="field">
+        <label>Cada loja tem CNPJ próprio ou todas operam sob um CNPJ central?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="cnpj"> CNPJ único para toda a rede</label>
+          <label><input type="radio" name="cnpj"> Cada loja tem CNPJ próprio</label>
+          <label><input type="radio" name="cnpj"> Misto — algumas têm, outras não</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Existe estoque central ou cada loja pede diretamente do fornecedor?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="cd"> Estoque central — eu distribuo para as lojas</label>
+          <label><input type="radio" name="cd"> Cada loja pede e recebe diretamente</label>
+          <label><input type="radio" name="cd"> Misto</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Quem é responsável pelas compras hoje?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="compras"> Eu mesma, de forma centralizada</label>
+          <label><input type="radio" name="compras"> Cada gerente de loja decide</label>
+          <label><input type="radio" name="compras"> Uma equipe de compras</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nome e WhatsApp de quem vai usar o sistema</label>
+        <div class="field-row">
+          <input type="text" placeholder="Nome completo">
+          <input type="tel" placeholder="WhatsApp (com DDD)">
+        </div>
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">1 de 8</span><div class="nav-right"><button class="primary" onclick="next()">Próximo →</button></div></div>
+  </div>
+
+  <!-- S2 -->
+  <div class="section" id="s2">
+    <div class="sec-header">
+      <div class="sec-num">2</div>
+      <div><div class="sec-title">Fornecedores e lead time</div><div class="sec-sub">Prazos reais de entrega — define quando o sistema vai sugerir o pedido</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Vocês compram direto da Philips e Telex ou via distribuidor?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="forn"> Direto dos fabricantes</label>
+          <label><input type="radio" name="forn"> Através de distribuidor(es)</label>
+          <label><input type="radio" name="forn"> Misto</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Prazo de entrega real da Philips (dias corridos após o pedido)</label>
+        <div class="hint">Se variar por produto, descreva as diferenças.</div>
+        <textarea placeholder="Ex: aparelhos demoram 10 dias, acessórios chegam em 3 dias"></textarea>
+      </div>
+      <div class="field">
+        <label>Prazo de entrega real da Telex (dias corridos após o pedido)</label>
+        <textarea placeholder="Ex: em média 5 dias, mas em dezembro pode ser 15 dias"></textarea>
+      </div>
+      <div class="field">
+        <label>O prazo varia em alguma época do ano?</label>
+        <textarea placeholder="Ex: em novembro e dezembro os fornecedores atrasam muito — melhor pedir com 3 semanas de antecedência"></textarea>
+      </div>
+      <div class="field">
+        <label>Existe pedido mínimo exigido?</label>
+        <div class="field-row">
+          <input type="text" placeholder="Philips — mínimo">
+          <input type="text" placeholder="Telex — mínimo">
+        </div>
+      </div>
+      <div class="field">
+        <label>Algum produto que sempre atrasa ou é difícil de conseguir?</label>
+        <textarea placeholder="Ex: Telex Business 400 sempre tem problema de disponibilidade"></textarea>
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">2 de 8</span><div class="nav-right"><button onclick="prev()">← Voltar</button><button class="primary" onclick="next()">Próximo →</button></div></div>
+  </div>
+
+  <!-- S3 -->
+  <div class="section" id="s3">
+    <div class="sec-header">
+      <div class="sec-num">3</div>
+      <div><div class="sec-title">Negociação e descontos</div><div class="sec-sub">Para calcular a economia real que o sistema vai gerar</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="tip">Essa seção é a mais importante para o cálculo financeiro. Quanto mais preciso, mais real será o número de economia que o sistema vai mostrar.</div>
+      <div class="field">
+        <label>Desconto que você consegue ao pedir em volume da Philips</label>
+        <div class="hint">Ex: "8% quando o pedido passa de R$ 50.000". Se não souber, escreva "não sei".</div>
+        <input type="text" placeholder="Ex: 8% acima de R$ 50.000">
+      </div>
+      <div class="field">
+        <label>Desconto que você consegue ao pedir em volume da Telex</label>
+        <input type="text" placeholder="Ex: 10% acima de 100 unidades">
+      </div>
+      <div class="field">
+        <label>Você já conseguiu um desconto maior em alguma situação?</label>
+        <textarea placeholder="Ex: uma vez paguei à vista e consegui 15% na Philips"></textarea>
+      </div>
+      <div class="field">
+        <label>Prazo de pagamento que você consegue hoje</label>
+        <div class="radio-group">
+          <label><input type="radio" name="prazo"> À vista</label>
+          <label><input type="radio" name="prazo"> 30 dias</label>
+          <label><input type="radio" name="prazo"> 30/60 dias</label>
+          <label><input type="radio" name="prazo"> 30/60/90 dias</label>
+          <label><input type="radio" name="prazo"> Outro — descreva abaixo</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Existe limite de crédito que impede um pedido grande de uma vez?</label>
+        <textarea placeholder="Ex: tenho limite de R$ 80.000 com a Philips, acima disso precisa de aprovação"></textarea>
+      </div>
+      <div class="field">
+        <label>Com que frequência você faz pedidos hoje?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="freq"> Semanal</label>
+          <label><input type="radio" name="freq"> Quinzenal</label>
+          <label><input type="radio" name="freq"> Mensal</label>
+          <label><input type="radio" name="freq"> Quando o produto acaba (sem frequência definida)</label>
+        </div>
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">3 de 8</span><div class="nav-right"><button onclick="prev()">← Voltar</button><button class="primary" onclick="next()">Próximo →</button></div></div>
+  </div>
+
+  <!-- S4 -->
+  <div class="section" id="s4">
+    <div class="sec-header">
+      <div class="sec-num">4</div>
+      <div><div class="sec-title">Dados históricos de vendas</div><div class="sec-sub">Com esses dados o sistema passa de estimativa para precisão real</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Você tem histórico de vendas registrado? Marque os que tem:</label>
+        <div class="check-group">
+          <label><input type="checkbox"> Planilha Excel ou Google Sheets</label>
+          <label><input type="checkbox"> Sistema ERP (Bling, Totvs, Omie, etc.)</label>
+          <label><input type="checkbox"> Relatório do PDV (ponto de venda)</label>
+          <label><input type="checkbox"> Nota fiscal eletrônica (NF-e)</label>
+          <label><input type="checkbox"> Não tenho histórico organizado</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Quantos meses de histórico você tem?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="meses"> Menos de 3 meses</label>
+          <label><input type="radio" name="meses"> 3 a 6 meses</label>
+          <label><input type="radio" name="meses"> 6 a 12 meses</label>
+          <label><input type="radio" name="meses"> Mais de 12 meses</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Os dados estão separados por loja?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="perloja"> Sim, tenho separado por loja</label>
+          <label><input type="radio" name="perloja"> Não, só tenho o total da rede</label>
+          <label><input type="radio" name="perloja"> Algumas lojas têm, outras não</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Quais colunas existem na sua planilha de vendas?</label>
+        <div class="check-group">
+          <label><input type="checkbox"> Data da venda</label>
+          <label><input type="checkbox"> Nome ou código da loja</label>
+          <label><input type="checkbox"> Nome ou código do produto</label>
+          <label><input type="checkbox"> Quantidade vendida</label>
+          <label><input type="checkbox"> Preço de venda</label>
+          <label><input type="checkbox"> Preço de custo</label>
+          <label><input type="checkbox"> Estoque após a venda</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Existe algum sistema que poderia exportar os dados automaticamente?</label>
+        <textarea placeholder="Ex: uso o Bling e consigo exportar relatório de vendas por período em Excel"></textarea>
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">4 de 8</span><div class="nav-right"><button onclick="prev()">← Voltar</button><button class="primary" onclick="next()">Próximo →</button></div></div>
+  </div>
+
+  <!-- S5 -->
+  <div class="section" id="s5">
+    <div class="sec-header">
+      <div class="sec-num">5</div>
+      <div><div class="sec-title">Estoque atual e sazonalidade</div><div class="sec-sub">Para calibrar as previsões com o ritmo real do negócio</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Você consegue enviar o estoque atual de cada loja?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="estoq"> Sim, tenho planilha atualizada</label>
+          <label><input type="radio" name="estoq"> Tenho mas está desatualizada</label>
+          <label><input type="radio" name="estoq"> Não tenho registrado</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Com que frequência você faz inventário de estoque?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="inv"> Diariamente</label>
+          <label><input type="radio" name="inv"> Semanalmente</label>
+          <label><input type="radio" name="inv"> Mensalmente</label>
+          <label><input type="radio" name="inv"> Só quando tem problema</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Existe algum produto que você nunca deixa zerar?</label>
+        <textarea placeholder="Ex: Telex T300 e Philips FX20 são os carros-chefe — jamais podem faltar"></textarea>
+      </div>
+      <div class="field">
+        <label>Quais são os meses de maior venda na sua rede?</label>
+        <textarea placeholder="Ex: novembro e dezembro explodem por causa do Natal, maio tem pico pelo Dia das Mães"></textarea>
+      </div>
+      <div class="field">
+        <label>Quais são os meses mais fracos?</label>
+        <textarea placeholder="Ex: janeiro e fevereiro são sempre lentos"></textarea>
+      </div>
+      <div class="field">
+        <label>Algum produto tem sazonalidade diferente dos outros?</label>
+        <textarea placeholder="Ex: Telex Business vende mais em março quando as empresas reabrem"></textarea>
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">5 de 8</span><div class="nav-right"><button onclick="prev()">← Voltar</button><button class="primary" onclick="next()">Próximo →</button></div></div>
+  </div>
+
+  <!-- S6 -->
+  <div class="section" id="s6">
+    <div class="sec-header">
+      <div class="sec-num">6</div>
+      <div><div class="sec-title">Produtos e preços</div><div class="sec-sub">Cadastro para calcular o valor exato do pedido consolidado</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Liste os produtos com preço de custo e preço de venda</label>
+        <div class="hint">Se tiver muitos, liste só os principais ou nos envie a planilha depois.</div>
+        <textarea style="min-height:160px" placeholder="Ex:
+Philips FX10 — custo R$ 280 — venda R$ 499
+Philips FX20 — custo R$ 420 — venda R$ 749
+Telex T200 — custo R$ 195 — venda R$ 349
+(continue listando...)"></textarea>
+      </div>
+      <div class="field">
+        <label>Qual o estoque mínimo seguro por produto principal?</label>
+        <div class="hint">Quantidade abaixo da qual você considera crítico.</div>
+        <textarea placeholder="Ex: FX20 — mínimo 5 por loja, T300 — mínimo 3 por loja"></textarea>
+      </div>
+      <div class="field">
+        <label>Algum produto foi descontinuado ou vai entrar em breve?</label>
+        <textarea placeholder="Ex: Telex T100 foi descontinuado em março, Philips FX30 vai lançar em julho"></textarea>
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">6 de 8</span><div class="nav-right"><button onclick="prev()">← Voltar</button><button class="primary" onclick="next()">Próximo →</button></div></div>
+  </div>
+
+  <!-- S7 -->
+  <div class="section" id="s7">
+    <div class="sec-header">
+      <div class="sec-num">7</div>
+      <div><div class="sec-title">Como quer usar o sistema</div><div class="sec-sub">Para configurar alertas do jeito que funciona para você</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Como prefere receber os alertas de estoque?</label>
+        <div class="check-group">
+          <label><input type="checkbox"> WhatsApp — mensagem automática todo dia de manhã</label>
+          <label><input type="checkbox"> E-mail</label>
+          <label><input type="checkbox"> Só no sistema — eu abro quando quero ver</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Que horas quer receber o relatório diário?</label>
+        <input type="time" value="08:00">
+      </div>
+      <div class="field">
+        <label>Que tipo de alerta quer receber?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="alert"> Só os críticos — produto vai acabar antes do fornecedor entregar</label>
+          <label><input type="radio" name="alert"> Críticos e os de atenção</label>
+          <label><input type="radio" name="alert"> Todas as lojas, mesmo as que estão bem</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Os gerentes de loja precisam receber alertas individuais?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="gerente"> Não — só eu recebo tudo centralizado</label>
+          <label><input type="radio" name="gerente"> Sim — cada gerente recebe o alerta da loja dele</label>
+          <label><input type="radio" name="gerente"> Só algumas lojas precisam de alerta individual</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Você usa mais computador ou celular para trabalhar?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="device"> Computador</label>
+          <label><input type="radio" name="device"> Celular</label>
+          <label><input type="radio" name="device"> Os dois igualmente</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Com que frequência quer atualizar os dados no sistema?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="upd"> Todo dia</label>
+          <label><input type="radio" name="upd"> Toda semana</label>
+          <label><input type="radio" name="upd"> A cada 15 dias</label>
+          <label><input type="radio" name="upd"> Uma vez por mês</label>
+        </div>
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">7 de 8</span><div class="nav-right"><button onclick="prev()">← Voltar</button><button class="primary" onclick="next()">Próximo →</button></div></div>
+  </div>
+
+  <!-- S8 -->
+  <div class="section" id="s8">
+    <div class="sec-header">
+      <div class="sec-num">8</div>
+      <div><div class="sec-title">Situação atual e expectativas</div><div class="sec-sub">Para entendermos o que realmente precisa mudar</div></div>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Você consegue estimar quanto perdeu no último ano por falta de estoque?</label>
+        <div class="hint">Não precisa ser exato — uma estimativa já ajuda muito.</div>
+        <textarea placeholder="Ex: tive 3 semanas com a Loja Campinas sem Telex T500 e perdi pelo menos R$ 15.000 em vendas"></textarea>
+      </div>
+      <div class="field">
+        <label>Qual o maior problema que você tem com estoque hoje?</label>
+        <textarea placeholder="Ex: não sei o que está acabando, sempre peço tarde demais, cada loja pede separado e pago mais caro"></textarea>
+      </div>
+      <div class="field">
+        <label>Você já tentou resolver isso com alguma planilha ou sistema? O que não funcionou?</label>
+        <textarea placeholder="Ex: tentei uma planilha mas ninguém atualizava, tentei um sistema mas era complicado demais"></textarea>
+      </div>
+      <div class="field">
+        <label>Se o sistema funcionar perfeitamente, o que muda na sua rotina?</label>
+        <textarea placeholder="Ex: paro de ficar apagando incêndio, consigo negociar melhor, não perco mais venda por falta de produto"></textarea>
+      </div>
+      <div class="field">
+        <label>Tem alguma informação importante que não foi perguntada?</label>
+        <textarea placeholder="Qualquer detalhe que você acha relevante para o sistema funcionar do jeito que você precisa"></textarea>
+      </div>
+      <div class="field">
+        <label>Seu e-mail para receber a confirmação</label>
+        <input type="email" placeholder="seuemail@exemplo.com">
+      </div>
+    </div>
+    <div class="nav"><span class="nav-info">8 de 8</span><div class="nav-right"><button onclick="prev()">← Voltar</button><button class="primary" onclick="submit()">Enviar respostas ✓</button></div></div>
+  </div>
+
+  <!-- SUCESSO -->
+  <div class="section" id="ssuccess">
+    <div class="success-wrap">
+      <div class="success-icon">✓</div>
+      <h2>Respostas enviadas!</h2>
+      <p>Obrigado por preencher o formulário. Com essas informações conseguimos calibrar o sistema com os dados reais da sua rede.<br><br>Entraremos em contato em até 24 horas para confirmar os próximos passos.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let cur=1,total=8;
+function ui(){
+  for(let i=1;i<=total;i++){const s=document.getElementById('s'+i);if(s)s.classList.toggle('active',i===cur);}
+  document.getElementById('ssuccess').classList.remove('active');
+  document.getElementById('prog').style.width=(cur/total*100)+'%';
+  const d=document.getElementById('dots');d.innerHTML='';
+  for(let i=1;i<=total;i++){const el=document.createElement('div');el.className='dot'+(i<cur?' done':i===cur?' cur':'');d.appendChild(el);}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function next(){if(cur<total){cur++;ui();}}
+function prev(){if(cur>1){cur--;ui();}}
+function submit(){
+  for(let i=1;i<=total;i++){const s=document.getElementById('s'+i);if(s)s.classList.remove('active');}
+  document.getElementById('ssuccess').classList.add('active');
+  document.getElementById('dots').innerHTML='';
+  document.getElementById('prog').style.width='100%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+ui();
+</script>
+</body>
+</html>
